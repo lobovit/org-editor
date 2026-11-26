@@ -1,0 +1,17 @@
+.git
+.github
+node_modules
+dist
+test-results
+playwright-report
+.agents
+.opencode
+AGENTS.md
+opencode.json
+skills-lock.json
+docs
+e2e
+public/logo.jpg
+*.log
+.env*
+.tmp-*

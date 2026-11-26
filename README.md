@@ -37,6 +37,7 @@ account, backend, or TeX installation is required.
 - Keyboard-friendly tabs, outline and file list with visible focus states.
 - Responsive layout with a mobile toolbar row, stacked panes and a full-screen preview on phones.
 - Export to `.org`, standalone HTML and PDF, or print directly via the browser print pipeline.
+- Installable PWA with an offline app shell and a production-only service worker.
 - About dialog with version, license and source link.
 
 ## moderncv resumes
@@ -76,7 +77,7 @@ accent color, contact details and entry dates are derived from `#+LATEX_HEADER`.
 
 ## Getting started
 
-Requires Node.js 20 or later and GNU Make.
+Requires Node.js 22 or later and GNU Make.
 
 ```bash
 git clone https://github.com/lobovit/org-editor.git
@@ -89,6 +90,12 @@ Open <http://localhost:8080>.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for make targets, tests and commit conventions.
 See [CHANGELOG.md](CHANGELOG.md) for changes.
+
+## Deployment
+
+The production build is static. The repository includes a multi-stage Docker image with nginx, a health endpoint, security headers and a GitHub Actions workflow that builds the image and smoke-tests it.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for container, static hosting, PWA and security notes. A static deployment is production ready for a local-first editor; accounts and multi-device sync are out of scope.
 
 ## License
 

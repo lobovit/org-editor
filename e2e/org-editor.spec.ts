@@ -443,4 +443,31 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
       'https://orgmode.org/quickstart.html',
     );
   });
+
+  test('exposes installable PWA assets', async ({ page }) => {
+    await seed(page);
+    await gotoApp(page);
+
+    const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+    if (!href) {
+      throw new Error('The document does not link a web manifest.');
+    }
+    const manifestUrl = new URL(href, page.url()).href;
+    const response = await page.request.get(manifestUrl);
+    expect(response.ok()).toBe(true);
+
+    type WebManifest = { name?: string; icons?: Array<{ src: string }> };
+    const manifest = (await response.json()) as WebManifest;
+    expect(manifest.name).toBe('org-editor');
+    expect(manifest.icons?.length ?? 0).toBeGreaterThanOrEqual(2);
+
+    for (const icon of manifest.icons ?? []) {
+      const iconResponse = await page.request.get(new URL(icon.src, manifestUrl).href);
+      expect(iconResponse.ok()).toBe(true);
+    }
+
+    const serviceWorker = await page.request.get(new URL('sw.js', manifestUrl).href);
+    expect(serviceWorker.ok()).toBe(true);
+    expect(await serviceWorker.text()).toContain('org-editor-v1');
+  });
 });

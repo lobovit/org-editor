@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run quality
+      - run: npm run build
+      - run: npm run test:org
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t org-editor:ci .
+      - run: docker run -d --name org-editor-ci -p 8080:8080 org-editor:ci
+      - name: Smoke test the container
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/healthz >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/healthz
+          curl -fsS http://127.0.0.1:8080/ | grep -qi "org-editor"
+          curl -fsS http://127.0.0.1:8080/manifest.webmanifest | grep -q '"name": "org-editor"'
+          curl -fsS http://127.0.0.1:8080/sw.js | grep -q 'org-editor-v1'
+          curl -fsSI http://127.0.0.1:8080/ | grep -qi 'content-security-policy'
+      - if: always()
+        run: docker rm -f org-editor-ci || true
