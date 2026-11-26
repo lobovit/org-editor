@@ -4,7 +4,7 @@ import { cvOrg } from './fixtures/cv';
 import { diagramOrg } from './fixtures/diagram';
 import { STORAGE_KEY, gotoApp, seed, setEditorContent } from './helpers';
 
-test.describe('OrgEdit', () => {
+test.describe('org-editor', () => {
   test('renders Org syntax in the live preview', async ({ page }) => {
     await seed(page, {
       content: `* Hello world
@@ -133,6 +133,34 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
     await page.getByTestId('lang-en').click();
     await expect(page.getByTestId('explorer-title')).toHaveText('Files');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('migrates the old welcome sample branding', async ({ page }) => {
+    await seed(page, {
+      name: 'Welcome.org',
+      content:
+        '#+TITLE: Welcome to OrgEdit\n#+AUTHOR: OrgEdit\n\n* Intro\nOrgEdit is an editor.\n',
+    });
+    await gotoApp(page);
+
+    const preview = page.getByTestId('preview');
+    await expect(preview).toContainText('org-editor');
+    await expect(preview).not.toContainText('OrgEdit');
+    await expect(page.getByTestId('file-title')).toHaveValue('Welcome.org');
+  });
+
+  test('migrates the old Portuguese welcome sample branding', async ({ page }) => {
+    await seed(page, {
+      name: 'Bem-vindo.org',
+      content:
+        '#+TITLE: Bem-vindo ao OrgEdit\n#+AUTHOR: OrgEdit\n\n* Intro\nOrgEdit é um editor.\n',
+    });
+    await gotoApp(page);
+
+    const preview = page.getByTestId('preview');
+    await expect(preview).toContainText('org-editor');
+    await expect(preview).not.toContainText('OrgEdit');
+    await expect(page.getByTestId('file-title')).toHaveValue('Bem-vindo.org');
   });
 
   test('applies and persists accessibility settings', async ({ page }) => {
@@ -283,7 +311,7 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
     await page.getByTestId('about-open').click();
     const modal = page.getByTestId('about-modal');
     await expect(modal).toBeVisible();
-    await expect(modal).toContainText('OrgEdit');
+    await expect(modal).toContainText('org-editor');
     await expect(modal).toContainText('Version');
     await expect(modal).toContainText('GNU GPLv3');
     await expect(modal).toContainText('github.com/lobovit/org-editor');

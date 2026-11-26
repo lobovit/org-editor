@@ -60,7 +60,7 @@ async function printCurrent(): Promise<void> {
       </button>
       <div class="brand">
         <img class="brand__logo" :src="logo" alt="" aria-hidden="true" />
-        <span class="brand__name">OrgEdit</span>
+        <span class="brand__name">org-editor</span>
       </div>
       <input
         v-model="title"

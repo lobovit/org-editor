@@ -583,7 +583,7 @@ Mermaid covers use case, class, sequence, state and activity diagrams.
 flowchart LR
   Actor((User)) --> UC1[Create note]
   Actor --> UC2[Search notes]
-  UC1 --> System[(OrgEdit)]
+  UC1 --> System[(org-editor)]
   UC2 --> System
 #+END_SRC
 

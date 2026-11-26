@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="public/logo.png" alt="OrgEdit unicorn logo" width="160" height="160" />
+  <img src="public/logo.png" alt="org-editor unicorn logo" width="160" height="160" />
 
-# OrgEdit
+# org-editor
 
 **A StackEdit-style Org-mode editor that runs entirely in your browser.**
 
@@ -13,11 +13,11 @@
 ![Playwright](https://img.shields.io/badge/Tested_with-Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white)
 ![License: GPLv3](https://img.shields.io/badge/License-GPLv3-2C8EBB?style=flat-square)
 
-<img src="docs/screenshot.png" alt="OrgEdit editor with live Org-mode preview" width="100%" />
+<img src="docs/screenshot.png" alt="org-editor with live Org-mode preview" width="100%" />
 
 </div>
 
-OrgEdit is a local-first Org-mode editor inspired by StackEdit. Write Org in a CodeMirror
+org-editor is a local-first Org-mode editor inspired by StackEdit. Write Org in a CodeMirror
 editor and see a semantic HTML preview update beside it. Files live in `localStorage`; no
 account, backend, or TeX installation is required.
 
@@ -41,7 +41,7 @@ account, backend, or TeX installation is required.
 
 ## moderncv resumes
 
-Set `#+LATEX_CLASS: moderncv` and OrgEdit renders a styled HTML resume. The banking style,
+Set `#+LATEX_CLASS: moderncv` and org-editor renders a styled HTML resume. The banking style,
 accent color, contact details and entry dates are derived from `#+LATEX_HEADER`.
 
 ```org
@@ -54,7 +54,7 @@ accent color, contact details and entry dates are derived from `#+LATEX_HEADER`.
 #+LATEX_HEADER: \social[linkedin]{your-handle}
 ```
 
-<img src="docs/moderncv.png" alt="moderncv resume rendered in OrgEdit" width="100%" />
+<img src="docs/moderncv.png" alt="moderncv resume rendered in org-editor" width="100%" />
 
 ## Org-mode support
 

@@ -1,5 +1,5 @@
-export const welcomeEn = `#+TITLE: Welcome to OrgEdit
-#+AUTHOR: OrgEdit
+export const welcomeEn = `#+TITLE: Welcome to org-editor
+#+AUTHOR: org-editor
 #+OPTIONS: toc:nil
 
 * Introduction :welcome:
@@ -7,7 +7,7 @@ export const welcomeEn = `#+TITLE: Welcome to OrgEdit
   :CUSTOM_ID: welcome
   :END:
 
-OrgEdit is an [[https://orgmode.org][Org-mode]] editor inspired by [[https://stackedit.io][StackEdit]]. It runs entirely in your browser and saves your files locally, for free and *offline*.
+org-editor is an [[https://orgmode.org][Org-mode]] editor inspired by [[https://stackedit.io][StackEdit]]. It runs entirely in your browser and saves your files locally, for free and *offline*.
 
 Edit this document as you like: the right panel updates live.
 
@@ -20,7 +20,7 @@ Edit this document as you like: the right panel updates live.
 - Light/dark theme, focus mode and scroll sync.
 
 ** Tasks and lists
-- [X] Open OrgEdit
+- [X] Open org-editor
 - [X] Edit this file
 - [ ] Create a new file from the explorer
 - [ ] Export the result to HTML
@@ -75,8 +75,8 @@ Use the toolbar at the top to format text. Open the *explorer* (folder icon) to 
 #+END_EXAMPLE
 `;
 
-export const welcomePt = `#+TITLE: Bem-vindo ao OrgEdit
-#+AUTHOR: OrgEdit
+export const welcomePt = `#+TITLE: Bem-vindo ao org-editor
+#+AUTHOR: org-editor
 #+OPTIONS: toc:nil
 
 * Introdução :welcome:
@@ -84,7 +84,7 @@ export const welcomePt = `#+TITLE: Bem-vindo ao OrgEdit
   :CUSTOM_ID: welcome
   :END:
 
-OrgEdit é um editor de [[https://orgmode.org][Org-mode]] inspirado no [[https://stackedit.io][StackEdit]]. Ele roda inteiramente no seu navegador e salva seus arquivos localmente, de graça e *offline*.
+org-editor é um editor de [[https://orgmode.org][Org-mode]] inspirado no [[https://stackedit.io][StackEdit]]. Ele roda inteiramente no seu navegador e salva seus arquivos localmente, de graça e *offline*.
 
 Edite este documento à vontade: o painel da direita é atualizado em tempo real.
 
@@ -97,7 +97,7 @@ Edite este documento à vontade: o painel da direita é atualizado em tempo real
 - Tema claro e escuro, modo foco e sincronização de rolagem.
 
 ** Tarefas e listas
-- [X] Abrir o OrgEdit
+- [X] Abrir o org-editor
 - [X] Editar este arquivo
 - [ ] Criar um novo arquivo no explorador
 - [ ] Exportar o resultado para HTML

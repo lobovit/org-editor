@@ -1,6 +1,6 @@
 import { renderOrg } from '../src/org/index';
 
-const sample = `#+TITLE: OrgEdit demo
+const sample = `#+TITLE: org-editor demo
 #+OPTIONS: toc:nil
 
 * TODO First headline :work:

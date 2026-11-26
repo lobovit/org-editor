@@ -15,7 +15,7 @@
 - **Document panel.** The sidebar combines the outline with word and task statistics in one place.
 - **Accessibility settings.** Settings include high contrast, reduced motion, underlined links and comfortable spacing. Each option persists, and the contrast and motion defaults follow the operating system preferences.
 - **Keyboard navigation and screen-reader support.** Sidebar tabs use tab semantics and arrow-key navigation. File rows are reachable from the keyboard. Icon controls have accessible names, focus indicators are visible, toasts announce through a live region, and the About dialog traps and restores focus.
-- **Print and About actions.** The toolbar provides print and About OrgEdit buttons. The About dialog shows the version, license and source link.
+- **Print and About actions.** The toolbar provides print and About org-editor buttons. The About dialog shows the version, license and source link.
 - **English and Portuguese interface.** The language setting updates the document language, document title and all interface text.
 
 ### Fixed

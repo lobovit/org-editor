@@ -153,6 +153,15 @@ function resolveLanguage(settings: Settings): Locale {
   return isLocale(settings.language) ? settings.language : detectLanguage();
 }
 
+const legacyWelcomeTitle = /^\s*#\+TITLE:\s+(?:Welcome to|Bem-vindo ao) OrgEdit/m;
+
+function migrateLegacySample(file: OrgFile): OrgFile {
+  if (!legacyWelcomeTitle.test(file.content)) {
+    return file;
+  }
+  return { ...file, content: file.content.replace(/OrgEdit/g, 'org-editor') };
+}
+
 function normalizeFiles(input: unknown): OrgFile[] {
   if (!Array.isArray(input)) {
     return [];
@@ -166,7 +175,8 @@ function normalizeFiles(input: unknown): OrgFile[] {
       content: file.content,
       createdAt: typeof file.createdAt === 'number' ? file.createdAt : now,
       updatedAt: typeof file.updatedAt === 'number' ? file.updatedAt : now,
-    }));
+    }))
+    .map(migrateLegacySample);
 }
 
 function resolveCurrentId(files: OrgFile[], currentId: string | undefined): string {

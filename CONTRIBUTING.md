@@ -1,4 +1,4 @@
-# Contributing to OrgEdit
+# Contributing to org-editor
 
 ## Requirements
 

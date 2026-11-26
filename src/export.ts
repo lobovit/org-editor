@@ -48,7 +48,7 @@ export async function buildHtmlDocument(name: string, content: string): Promise<
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="OrgEdit">
+<meta name="generator" content="org-editor">
 <title>${escapeHtml(title)}</title>
 <style>
 ${baseCss}

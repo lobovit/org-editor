@@ -65,7 +65,7 @@ function onKeydown(event: KeyboardEvent): void {
 
       <div class="about__brand">
         <img class="about__logo" :src="logo" alt="" aria-hidden="true" />
-        <span id="about-title" class="about__name">OrgEdit</span>
+        <span id="about-title" class="about__name">org-editor</span>
       </div>
       <p class="about__version">{{ t('about.version', { version }) }}</p>
       <p class="about__tagline">{{ t('about.tagline') }}</p>

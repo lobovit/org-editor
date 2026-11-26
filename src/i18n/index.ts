@@ -3,7 +3,7 @@ import { ref } from 'vue';
 export type Locale = 'en' | 'pt';
 
 const en = {
-  'app.title': 'OrgEdit | Org-mode editor',
+  'app.title': 'org-editor | Org-mode editor',
   'common.file': 'File',
   'common.files': 'Files',
   'language.en': 'English',
@@ -37,7 +37,7 @@ const en = {
   'nav.toggleSidebar': 'Side bar',
   'nav.toggleSidebarAria': 'Toggle side bar',
   'nav.print': 'Print',
-  'nav.about': 'About OrgEdit',
+  'nav.about': 'About org-editor',
 
   'explorer.title': 'Files',
   'explorer.newFile': 'New file',
@@ -204,7 +204,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const pt: Record<MessageKey, string> = {
-  'app.title': 'OrgEdit | editor Org-mode',
+  'app.title': 'org-editor | editor Org-mode',
   'common.file': 'Arquivo',
   'common.files': 'Arquivos',
   'language.en': 'English',
@@ -238,7 +238,7 @@ const pt: Record<MessageKey, string> = {
   'nav.toggleSidebar': 'Menu lateral',
   'nav.toggleSidebarAria': 'Alternar menu lateral',
   'nav.print': 'Imprimir',
-  'nav.about': 'Sobre o OrgEdit',
+  'nav.about': 'Sobre o org-editor',
 
   'explorer.title': 'Arquivos',
   'explorer.newFile': 'Novo arquivo',
