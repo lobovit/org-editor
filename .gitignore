@@ -1,0 +1,15 @@
+node_modules
+dist
+*.local
+.DS_Store
+*.log
+.tmp-parser-cases.cjs
+test-results
+playwright-report
+
+# Local-only AI assistant setup (see AGENTS.md)
+AGENTS.md
+.agents/
+skills-lock.json
+opencode.json
+.opencode/

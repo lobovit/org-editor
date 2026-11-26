@@ -1,0 +1,316 @@
+import { ref } from 'vue';
+
+export type Locale = 'en' | 'pt';
+
+const en = {
+  'app.title': 'OrgEdit — Org-mode editor',
+  'common.file': 'File',
+  'common.files': 'Files',
+  'language.en': 'English',
+  'language.pt': 'Português',
+
+  'nav.explorer': 'File explorer',
+  'nav.toggleExplorer': 'Toggle explorer',
+  'nav.renameFile': 'Rename file',
+  'nav.formatting': 'Formatting',
+  'nav.undo': 'Undo',
+  'nav.redo': 'Redo',
+  'nav.bold': 'Bold',
+  'nav.italic': 'Italic',
+  'nav.underline': 'Underline',
+  'nav.strikethrough': 'Strikethrough',
+  'nav.code': 'Code',
+  'nav.heading': 'Heading (cycles levels)',
+  'nav.ulist': 'Bulleted list',
+  'nav.olist': 'Numbered list',
+  'nav.clist': 'Task list',
+  'nav.quote': 'Blockquote',
+  'nav.src': 'Code block',
+  'nav.table': 'Table',
+  'nav.link': 'Link',
+  'nav.image': 'Image',
+  'nav.hr': 'Horizontal rule',
+  'nav.togglePreview': 'Toggle preview',
+  'nav.themeLight': 'Light theme',
+  'nav.themeDark': 'Dark theme',
+  'nav.toggleSidebar': 'Side bar',
+  'nav.toggleSidebarAria': 'Toggle side bar',
+
+  'explorer.title': 'Files',
+  'explorer.newFile': 'New file',
+  'explorer.rename': 'Rename',
+  'explorer.duplicate': 'Duplicate',
+  'explorer.delete': 'Delete',
+  'explorer.import': 'Import .org',
+  'explorer.deleteConfirm': 'Delete this file? This action cannot be undone.',
+
+  'notify.deleted': 'File deleted',
+  'notify.imported': '“{name}” imported',
+  'notify.importError': 'Could not import the file',
+  'notify.copied': 'HTML copied to the clipboard',
+  'notify.copyError': 'Could not copy the HTML',
+  'notify.reset': 'Workspace restored',
+  'notify.pdf': 'Choose “Save as PDF” in the print dialog.',
+
+  'sidebar.settings': 'Settings',
+  'sidebar.toc': 'Outline',
+  'sidebar.stats': 'Stats',
+  'sidebar.help': 'Help',
+
+  'settings.appearance': 'Appearance',
+  'settings.light': 'Light',
+  'settings.dark': 'Dark',
+  'settings.toggleThemeQuick': 'Toggle theme quickly',
+  'settings.language': 'Language',
+  'settings.fontSize': 'Font size',
+  'settings.editor': 'Editor',
+  'settings.showPreview': 'Preview',
+  'settings.showPreviewDesc': 'Show the rendered panel beside the editor',
+  'settings.showExplorer': 'File explorer',
+  'settings.showExplorerDesc': 'Show the file list',
+  'settings.lineNumbers': 'Line numbers',
+  'settings.lineNumbersDesc': 'Show line numbers in the editor',
+  'settings.focusMode': 'Focus mode',
+  'settings.focusModeDesc': 'Highlight only the current line',
+  'settings.wordWrap': 'Word wrap',
+  'settings.wordWrapDesc': 'Wrap text to the panel width',
+  'settings.scrollSync': 'Scroll sync',
+  'settings.scrollSyncDesc': 'Sync editor and preview scrolling',
+  'settings.file': 'File',
+  'settings.new': 'New',
+  'settings.import': 'Import',
+  'settings.exportHtml': 'HTML',
+  'settings.exportPdf': 'PDF',
+  'settings.copyHtml': 'Copy HTML',
+  'settings.duplicate': 'Duplicate',
+  'settings.delete': 'Delete',
+  'settings.reset': 'Reset workspace',
+  'settings.resetConfirm': 'Restore the initial workspace? All current files will be replaced.',
+  'settings.deleteCurrentConfirm': 'Delete “{name}”?',
+
+  'toc.title': 'Outline',
+  'toc.empty': 'No headings found. Start a line with * to create one.',
+  'toc.untitled': '(untitled)',
+
+  'stats.title': 'Statistics',
+  'stats.words': 'words',
+  'stats.chars': 'characters',
+  'stats.lines': 'lines',
+  'stats.headlines': 'headings',
+  'stats.todos': 'to do',
+  'stats.done': 'done',
+  'stats.progress': '{percent}% of tasks done · ~{minutes} min read',
+
+  'help.title': 'Quick syntax',
+  'help.headingTerm': '* Heading',
+  'help.headingDesc': 'Headings use asterisks at the start of a line.',
+  'help.emphasisTerm': '*bold* /italic/',
+  'help.emphasisDesc': 'Emphasis with asterisks, slashes, underscores and more.',
+  'help.codeTerm': '~code~ =verbatim=',
+  'help.codeDesc': 'Literal, monospaced snippets.',
+  'help.listTerm': '- item',
+  'help.listDesc': 'Bulleted lists. Use 1. for ordered lists.',
+  'help.taskTerm': '- [ ] task',
+  'help.taskDesc': 'Task lists with checkboxes.',
+  'help.linkTerm': '[[url][text]]',
+  'help.linkDesc': 'Links. [[file:img.png]] becomes an image.',
+  'help.tableTerm': '| a | b |',
+  'help.tableDesc': 'Tables separated by vertical bars.',
+  'help.blockTerm': '#+BEGIN_SRC',
+  'help.blockDesc': 'Code, quote, example and export blocks.',
+  'help.shortcuts': 'Shortcuts',
+  'help.bold': 'Bold',
+  'help.italic': 'Italic',
+  'help.insertLink': 'Insert link',
+  'help.find': 'Find in document',
+  'help.undo': 'Undo',
+
+  'status.focus': 'Focus',
+  'status.orgMode': 'Org-mode',
+  'status.parseError': 'parse error',
+  'status.lineCol': 'Ln {line}, Col {col}',
+  'status.selected': '{count} selected',
+  'status.words': '{count} words',
+  'status.chars': '{count} characters',
+  'status.tasks': '{done}/{total} tasks',
+
+  'export.document': 'Document',
+
+  'default.fileName': 'Untitled.org',
+  'default.content': '* Untitled\n\nStart writing in Org-mode here.\n\n- [ ] Your first task\n',
+  'default.copySuffix': ' (copy).org',
+  'sample.welcomeName': 'Welcome.org',
+  'sample.cheatsheetName': 'Cheatsheet.org',
+} as const;
+
+export type MessageKey = keyof typeof en;
+
+const pt: Record<MessageKey, string> = {
+  'app.title': 'OrgEdit — editor Org-mode',
+  'common.file': 'Arquivo',
+  'common.files': 'Arquivos',
+  'language.en': 'English',
+  'language.pt': 'Português',
+
+  'nav.explorer': 'Explorador de arquivos',
+  'nav.toggleExplorer': 'Alternar explorador',
+  'nav.renameFile': 'Renomear arquivo',
+  'nav.formatting': 'Formatação',
+  'nav.undo': 'Desfazer',
+  'nav.redo': 'Refazer',
+  'nav.bold': 'Negrito',
+  'nav.italic': 'Itálico',
+  'nav.underline': 'Sublinhado',
+  'nav.strikethrough': 'Riscado',
+  'nav.code': 'Código',
+  'nav.heading': 'Cabeçalho (cicla níveis)',
+  'nav.ulist': 'Lista com marcadores',
+  'nav.olist': 'Lista numerada',
+  'nav.clist': 'Lista de tarefas',
+  'nav.quote': 'Citação',
+  'nav.src': 'Bloco de código',
+  'nav.table': 'Tabela',
+  'nav.link': 'Link',
+  'nav.image': 'Imagem',
+  'nav.hr': 'Linha horizontal',
+  'nav.togglePreview': 'Alternar pré-visualização',
+  'nav.themeLight': 'Tema claro',
+  'nav.themeDark': 'Tema escuro',
+  'nav.toggleSidebar': 'Menu lateral',
+  'nav.toggleSidebarAria': 'Alternar menu lateral',
+
+  'explorer.title': 'Arquivos',
+  'explorer.newFile': 'Novo arquivo',
+  'explorer.rename': 'Renomear',
+  'explorer.duplicate': 'Duplicar',
+  'explorer.delete': 'Excluir',
+  'explorer.import': 'Importar .org',
+  'explorer.deleteConfirm': 'Excluir este arquivo? Esta ação não pode ser desfeita.',
+
+  'notify.deleted': 'Arquivo excluído',
+  'notify.imported': '“{name}” importado',
+  'notify.importError': 'Não foi possível importar o arquivo',
+  'notify.copied': 'HTML copiado para a área de transferência',
+  'notify.copyError': 'Não foi possível copiar o HTML',
+  'notify.reset': 'Workspace restaurado',
+  'notify.pdf': 'Escolha “Salvar como PDF” na janela de impressão.',
+
+  'sidebar.settings': 'Ajustes',
+  'sidebar.toc': 'Índice',
+  'sidebar.stats': 'Dados',
+  'sidebar.help': 'Ajuda',
+
+  'settings.appearance': 'Aparência',
+  'settings.light': 'Claro',
+  'settings.dark': 'Escuro',
+  'settings.toggleThemeQuick': 'Alternar tema rapidamente',
+  'settings.language': 'Idioma',
+  'settings.fontSize': 'Tamanho da fonte',
+  'settings.editor': 'Editor',
+  'settings.showPreview': 'Pré-visualização',
+  'settings.showPreviewDesc': 'Mostrar o painel renderizado ao lado',
+  'settings.showExplorer': 'Explorador',
+  'settings.showExplorerDesc': 'Mostrar a lista de arquivos',
+  'settings.lineNumbers': 'Números de linha',
+  'settings.lineNumbersDesc': 'Exibir a numeração no editor',
+  'settings.focusMode': 'Modo foco',
+  'settings.focusModeDesc': 'Realçar apenas a linha atual',
+  'settings.wordWrap': 'Quebra de linha',
+  'settings.wordWrapDesc': 'Ajustar o texto à largura do painel',
+  'settings.scrollSync': 'Rolagem sincronizada',
+  'settings.scrollSyncDesc': 'Sincronizar editor e pré-visualização',
+  'settings.file': 'Arquivo',
+  'settings.new': 'Novo',
+  'settings.import': 'Importar',
+  'settings.exportHtml': 'HTML',
+  'settings.exportPdf': 'PDF',
+  'settings.copyHtml': 'Copiar HTML',
+  'settings.duplicate': 'Duplicar',
+  'settings.delete': 'Excluir',
+  'settings.reset': 'Restaurar workspace inicial',
+  'settings.resetConfirm':
+    'Restaurar o workspace inicial? Todos os arquivos atuais serão substituídos.',
+  'settings.deleteCurrentConfirm': 'Excluir “{name}”?',
+
+  'toc.title': 'Índice',
+  'toc.empty': 'Nenhum cabeçalho encontrado. Comece uma linha com * para criar um.',
+  'toc.untitled': '(sem título)',
+
+  'stats.title': 'Estatísticas',
+  'stats.words': 'palavras',
+  'stats.chars': 'caracteres',
+  'stats.lines': 'linhas',
+  'stats.headlines': 'cabeçalhos',
+  'stats.todos': 'a fazer',
+  'stats.done': 'concluídas',
+  'stats.progress': '{percent}% das tarefas concluídas · ~{minutes} min de leitura',
+
+  'help.title': 'Sintaxe rápida',
+  'help.headingTerm': '* Cabeçalho',
+  'help.headingDesc': 'Cabeçalhos usam asteriscos no início da linha.',
+  'help.emphasisTerm': '*negrito* /itálico/',
+  'help.emphasisDesc': 'Ênfase com asteriscos, barras, sublinhado e mais.',
+  'help.codeTerm': '~código~ =verbatim=',
+  'help.codeDesc': 'Trechos literais e monoespaçados.',
+  'help.listTerm': '- item',
+  'help.listDesc': 'Listas com marcadores. Use 1. para ordenadas.',
+  'help.taskTerm': '- [ ] tarefa',
+  'help.taskDesc': 'Listas de tarefas com caixas de seleção.',
+  'help.linkTerm': '[[url][texto]]',
+  'help.linkDesc': 'Links. [[file:img.png]] vira imagem.',
+  'help.tableTerm': '| a | b |',
+  'help.tableDesc': 'Tabelas separadas por barras verticais.',
+  'help.blockTerm': '#+BEGIN_SRC',
+  'help.blockDesc': 'Blocos de código, citação, exemplo e exportação.',
+  'help.shortcuts': 'Atalhos',
+  'help.bold': 'Negrito',
+  'help.italic': 'Itálico',
+  'help.insertLink': 'Inserir link',
+  'help.find': 'Buscar no documento',
+  'help.undo': 'Desfazer',
+
+  'status.focus': 'Foco',
+  'status.orgMode': 'Org-mode',
+  'status.parseError': 'erro de análise',
+  'status.lineCol': 'Ln {line}, Col {col}',
+  'status.selected': '{count} selecionados',
+  'status.words': '{count} palavras',
+  'status.chars': '{count} caracteres',
+  'status.tasks': '{done}/{total} tarefas',
+
+  'export.document': 'Documento',
+
+  'default.fileName': 'Sem título.org',
+  'default.content': '* Sem título\n\nComece a escrever em Org-mode aqui.\n\n- [ ] Sua primeira tarefa\n',
+  'default.copySuffix': ' (cópia).org',
+  'sample.welcomeName': 'Bem-vindo.org',
+  'sample.cheatsheetName': 'Cheat sheet.org',
+};
+
+const dictionaries: Record<Locale, Record<MessageKey, string>> = { en, pt };
+
+export const locale = ref<Locale>('en');
+
+export function isLocale(value: unknown): value is Locale {
+  return value === 'en' || value === 'pt';
+}
+
+export function setLocale(next: Locale): void {
+  locale.value = next;
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = next === 'pt' ? 'pt-BR' : 'en';
+    document.title = dictionaries[next]['app.title'];
+  }
+}
+
+export function t(key: MessageKey, vars?: Record<string, string | number>): string {
+  let value = dictionaries[locale.value][key] ?? en[key] ?? key;
+  if (vars) {
+    for (const [name, replacement] of Object.entries(vars)) {
+      value = value.replace(new RegExp(`\\{${name}\\}`, 'g'), String(replacement));
+    }
+  }
+  return value;
+}
+
+export { en, pt };
