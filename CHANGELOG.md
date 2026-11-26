@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Unicorn logo and app icon.** A unicorn with glasses, a teal mane and a fountain pen nib now appears in the navbar, the About dialog, the favicon and the README.
 - **Responsive phone and tablet layouts.** On phones, the formatting toolbar moves to a second navbar row and the preview opens as a full-screen overlay. On medium widths, the explorer and sidebar overlay the editor instead of shrinking it.
 - **Org-mode references.** The Help panel and README link to the Org mode website, manual, syntax reference and quickstart.
 - **Org-mode editing with live preview.** The CodeMirror editor highlights Org syntax and renders semantic HTML beside the source as you type. Files persist in the current browser.

@@ -8,6 +8,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const dialog = ref<HTMLElement | null>(null);
 const version = pkg.version;
+const logo = `${import.meta.env.BASE_URL}logo.png`;
 const repository = 'https://github.com/lobovit/org-editor';
 
 onMounted(() => {
@@ -63,7 +64,7 @@ function onKeydown(event: KeyboardEvent): void {
       </button>
 
       <div class="about__brand">
-        <span class="brand__mark" aria-hidden="true">*</span>
+        <img class="about__logo" :src="logo" alt="" aria-hidden="true" />
         <span id="about-title" class="about__name">OrgEdit</span>
       </div>
       <p class="about__version">{{ t('about.version', { version }) }}</p>

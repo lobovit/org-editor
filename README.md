@@ -1,5 +1,7 @@
 <div align="center">
 
+  <img src="public/logo.png" alt="OrgEdit unicorn logo" width="160" height="160" />
+
 # OrgEdit
 
 **A StackEdit-style Org-mode editor that runs entirely in your browser.**

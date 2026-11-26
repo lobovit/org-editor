@@ -14,6 +14,7 @@ import {
 } from '../store/workspace';
 
 const settings = workspace.settings;
+const logo = `${import.meta.env.BASE_URL}logo-128.png`;
 const title = ref(currentFile.value.name);
 
 watch(
@@ -58,7 +59,7 @@ async function printCurrent(): Promise<void> {
         <Icon name="folder" />
       </button>
       <div class="brand">
-        <span class="brand__mark" aria-hidden="true">*</span>
+        <img class="brand__logo" :src="logo" alt="" aria-hidden="true" />
         <span class="brand__name">OrgEdit</span>
       </div>
       <input

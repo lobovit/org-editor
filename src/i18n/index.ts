@@ -3,7 +3,7 @@ import { ref } from 'vue';
 export type Locale = 'en' | 'pt';
 
 const en = {
-  'app.title': 'OrgEdit — Org-mode editor',
+  'app.title': 'OrgEdit | Org-mode editor',
   'common.file': 'File',
   'common.files': 'Files',
   'language.en': 'English',
@@ -204,7 +204,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const pt: Record<MessageKey, string> = {
-  'app.title': 'OrgEdit — editor Org-mode',
+  'app.title': 'OrgEdit | editor Org-mode',
   'common.file': 'Arquivo',
   'common.files': 'Arquivos',
   'language.en': 'English',
