@@ -9,6 +9,7 @@
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![CodeMirror 6](https://img.shields.io/badge/CodeMirror_6-D30707?style=flat-square)
 ![Playwright](https://img.shields.io/badge/Tested_with-Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white)
+![License: GPLv3](https://img.shields.io/badge/License-GPLv3-2C8EBB?style=flat-square)
 
 <img src="docs/screenshot.png" alt="OrgEdit editor with live Org-mode preview" width="100%" />
 
@@ -71,21 +72,9 @@ make dev
 
 Open <http://localhost:8080>.
 
-## Make targets
+For the full make target list, testing and commit conventions, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-Run `make help` to list the available targets.
+## License
 
-| Target | Description |
-| --- | --- |
-| `make install` | Install dependencies |
-| `make dev` | Start the Vite development server |
-| `make build` | Type-check and build for production |
-| `make preview` | Preview the production build |
-| `make typecheck` | Run TypeScript type checking |
-| `make quality` | Type-check and enforce the complexity budget |
-| `make complexity` | Report top functions by cognitive complexity |
-| `make test` | Run parser regression cases |
-| `make e2e` | Run Playwright end-to-end tests |
-| `make e2e-ui` | Run Playwright in UI mode |
-| `make e2e-install` | Install Chromium for Playwright |
-| `make clean` | Remove build and test artifacts |
+Released under the [GNU General Public License v3.0](LICENSE).

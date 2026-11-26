@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "A StackEdit-style, full-featured Org-mode editor in the browser",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite",
