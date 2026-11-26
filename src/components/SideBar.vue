@@ -19,9 +19,11 @@ import {
   workspace,
 } from '../store/workspace';
 import { copyHtml, exportHtml, exportOrg, exportPdf, readFileAsText } from '../export';
+import { orgExamples } from '../data/examples';
+import type { OrgExample } from '../data/examples';
 import { notify } from '../store/ui';
 
-type TabId = 'settings' | 'toc' | 'stats' | 'help';
+type TabId = 'settings' | 'examples' | 'toc' | 'stats' | 'help';
 type BooleanKey =
   | 'showPreview'
   | 'showExplorer'
@@ -32,6 +34,7 @@ type BooleanKey =
 
 const tabs: { id: TabId; icon: string; labelKey: MessageKey }[] = [
   { id: 'settings', icon: 'settings', labelKey: 'sidebar.settings' },
+  { id: 'examples', icon: 'book', labelKey: 'sidebar.examples' },
   { id: 'toc', icon: 'toc', labelKey: 'sidebar.toc' },
   { id: 'stats', icon: 'chart', labelKey: 'sidebar.stats' },
   { id: 'help', icon: 'help', labelKey: 'sidebar.help' },
@@ -105,6 +108,11 @@ async function copy(): Promise<void> {
 function pdf(): void {
   exportPdf(currentFile.value);
   notify(t('notify.pdf'), 'info');
+}
+
+function createFromExample(example: OrgExample): void {
+  const file = addFile(example.fileName, example.content);
+  notify(t('notify.exampleCreated', { name: file.name }), 'success');
 }
 
 function removeCurrent(): void {
@@ -264,6 +272,31 @@ function reset(): void {
           <button class="link-btn link-btn--danger" data-testid="reset-workspace" @click="reset">
             {{ t('settings.reset') }}
           </button>
+        </section>
+      </template>
+
+      <template v-else-if="active === 'examples'">
+        <section class="panel panel--flush">
+          <h3 class="panel__title">{{ t('examples.title') }}</h3>
+          <p class="muted examples__intro">{{ t('examples.intro') }}</p>
+          <div class="examples">
+            <button
+              v-for="example in orgExamples"
+              :key="example.id"
+              class="example-card"
+              :data-testid="`example-${example.id}`"
+              @click="createFromExample(example)"
+            >
+              <span class="example-card__icon">
+                <Icon :name="example.icon" :size="18" />
+              </span>
+              <span class="example-card__body">
+                <span class="example-card__title">{{ t(example.titleKey) }}</span>
+                <span class="example-card__desc">{{ t(example.descriptionKey) }}</span>
+              </span>
+              <Icon name="plus" :size="16" class="example-card__add" />
+            </button>
+          </div>
         </section>
       </template>
 

@@ -26,6 +26,7 @@ account, backend, or TeX installation is required.
 - Org parser and HTML writer covering headings, lists, tables, blocks, links, footnotes and more.
 - Native `moderncv` rendering for resumes, including contact macros and date alignment.
 - File explorer with automatic local persistence.
+- Example library with ready-to-use Org templates for résumés, tables, lists, tasks, notes, code and more.
 - Outline panel, document statistics, task counters and automatic TOC.
 - Light/dark themes, focus mode, word wrap and adjustable font size.
 - English and Portuguese UI.

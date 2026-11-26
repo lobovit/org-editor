@@ -56,6 +56,26 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
     await expect(cv.locator('.cv__entry-role').first()).toContainText('Software Engineer');
   });
 
+  test('creates documents from the example library', async ({ page }) => {
+    await seed(page);
+    await gotoApp(page);
+
+    await page.getByTestId('toggle-sidebar').click();
+    await page.getByTestId('tab-examples').click();
+    await expect(page.locator('[data-testid^="example-"]')).toHaveCount(8);
+
+    await page.getByTestId('example-tables').click();
+    await expect(page.getByTestId('status-file')).toHaveText('Tables example.org');
+
+    const preview = page.getByTestId('preview');
+    await expect(preview.getByRole('heading', { name: 'Basic table' })).toBeVisible();
+    await expect(preview.locator('table').first()).toBeVisible();
+
+    await page.getByTestId('example-cv').click();
+    await expect(page.getByTestId('status-file')).toHaveText('Resume example.org');
+    await expect(preview.locator('.cv__name')).toHaveText('Jordan Avery');
+  });
+
   test('updates the preview while typing', async ({ page }) => {
     await seed(page, { content: '* Start\n' });
     await gotoApp(page);

@@ -1,6 +1,7 @@
 import { renderOrg } from '../src/org/index';
 import { welcomeEn, welcomePt } from '../src/data/welcome';
 import { cheatsheetEn, cheatsheetPt } from '../src/data/cheatsheet';
+import { orgExamples } from '../src/data/examples';
 import { cvOrg } from '../e2e/fixtures/cv';
 
 const cases: [string, string][] = [
@@ -20,6 +21,10 @@ const cases: [string, string][] = [
   ['cheatsheet sample (pt)', cheatsheetPt],
   ['moderncv resume', cvOrg],
 ];
+
+for (const example of orgExamples) {
+  cases.push([`example ${example.id}`, example.content]);
+}
 
 let failed = 0;
 
