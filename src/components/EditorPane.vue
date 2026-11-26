@@ -4,6 +4,7 @@ import { createEditor } from '../editor/setup';
 import type { EditorHandle } from '../editor/setup';
 import { activeEditor } from '../editor/activeEditor';
 import { emitScroll, onScroll } from '../editor/scrollBus';
+import { t } from '../i18n';
 import { currentFile, updateContent, workspace } from '../store/workspace';
 import { cursor } from '../store/ui';
 
@@ -51,6 +52,7 @@ function mountEditor(focus = false): void {
     lineNumbers: settings.lineNumbers,
     focusMode: settings.focusMode,
     wordWrap: settings.wordWrap,
+    ariaLabel: t('editor.ariaLabel'),
     onChange: (value) => updateContent(value),
     onCursor: (info) => {
       Object.assign(cursor, info);
@@ -111,6 +113,11 @@ watch(
 watch(
   () => [settings.lineNumbers, settings.focusMode, settings.wordWrap],
   applySettings,
+);
+
+watch(
+  () => settings.language,
+  () => handle?.setAriaLabel(t('editor.ariaLabel')),
 );
 
 watch(

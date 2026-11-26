@@ -431,6 +431,40 @@
   display: inline-block;
 }
 
+.org-preview .diagram {
+  margin: 1.2em 0;
+  padding: 18px 16px;
+  background: #ffffff;
+  border: 1px solid var(--org-border);
+  border-radius: 10px;
+  overflow: auto;
+  text-align: center;
+}
+
+.org-preview .diagram pre.mermaid,
+.org-preview .diagram .mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1f2328;
+  font-family: var(--font-org);
+  white-space: pre-wrap;
+  overflow: visible;
+}
+
+.org-preview .diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.org-preview .diagram--error pre.mermaid {
+  color: var(--org-muted);
+  text-align: left;
+}
+
 /* highlight.js token colors */
 .org-preview .hljs-keyword,
 .org-preview .hljs-selector-tag,

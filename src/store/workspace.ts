@@ -25,6 +25,22 @@ export interface Settings {
   lineNumbers: boolean;
   focusMode: boolean;
   wordWrap: boolean;
+  highContrast: boolean;
+  reduceMotion: boolean;
+  underlineLinks: boolean;
+  comfortableSpacing: boolean;
+}
+
+export type BooleanSettingKey = {
+  [K in keyof Settings]: Settings[K] extends boolean ? K : never;
+}[keyof Settings];
+
+function prefers(query: string): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(query).matches
+  );
 }
 
 interface WorkspaceData {
@@ -63,6 +79,10 @@ const defaultSettings: Settings = {
   lineNumbers: true,
   focusMode: false,
   wordWrap: true,
+  highContrast: prefers('(prefers-contrast: more)'),
+  reduceMotion: prefers('(prefers-reduced-motion: reduce)'),
+  underlineLinks: false,
+  comfortableSpacing: false,
 };
 
 const sampleNames: Record<Locale, { welcome: string; cheatsheet: string }> = {
@@ -113,44 +133,62 @@ function initialWorkspace(language: Locale = detectLanguage()): WorkspaceData {
   };
 }
 
-function loadWorkspace(): WorkspaceData {
+function readStoredWorkspace(): Partial<WorkspaceData> | null {
   if (typeof localStorage === 'undefined') {
-    return initialWorkspace();
+    return null;
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return initialWorkspace();
+      return null;
     }
-    const parsed = JSON.parse(raw) as Partial<WorkspaceData>;
-    const parsedSettings = parsed.settings ?? defaultSettings;
-    const language = isLocale(parsedSettings.language)
-      ? parsedSettings.language
-      : detectLanguage();
-    if (!parsed || !Array.isArray(parsed.files) || parsed.files.length === 0) {
-      return initialWorkspace(language);
-    }
-    const files = parsed.files
-      .filter((f): f is OrgFile => !!f && typeof f.id === 'string' && typeof f.content === 'string')
-      .map((f) => ({
-        id: f.id,
-        name: typeof f.name === 'string' ? f.name : 'Untitled.org',
-        content: f.content,
-        createdAt: typeof f.createdAt === 'number' ? f.createdAt : Date.now(),
-        updatedAt: typeof f.updatedAt === 'number' ? f.updatedAt : Date.now(),
-      }));
-    if (files.length === 0) {
-      return initialWorkspace(language);
-    }
-    const currentId = files.some((f) => f.id === parsed.currentId) ? parsed.currentId! : files[0].id;
-    return {
-      files,
-      currentId,
-      settings: { ...defaultSettings, ...parsedSettings, language },
-    };
+    const parsed = JSON.parse(raw) as Partial<WorkspaceData> | null;
+    return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
+    return null;
+  }
+}
+
+function resolveLanguage(settings: Settings): Locale {
+  return isLocale(settings.language) ? settings.language : detectLanguage();
+}
+
+function normalizeFiles(input: unknown): OrgFile[] {
+  if (!Array.isArray(input)) {
+    return [];
+  }
+  const now = Date.now();
+  return input
+    .filter((file): file is OrgFile => !!file && typeof file.id === 'string' && typeof file.content === 'string')
+    .map((file) => ({
+      id: file.id,
+      name: typeof file.name === 'string' ? file.name : 'Untitled.org',
+      content: file.content,
+      createdAt: typeof file.createdAt === 'number' ? file.createdAt : now,
+      updatedAt: typeof file.updatedAt === 'number' ? file.updatedAt : now,
+    }));
+}
+
+function resolveCurrentId(files: OrgFile[], currentId: string | undefined): string {
+  return files.some((file) => file.id === currentId) ? currentId! : files[0].id;
+}
+
+function loadWorkspace(): WorkspaceData {
+  const stored = readStoredWorkspace();
+  if (!stored) {
     return initialWorkspace();
   }
+  const settings = stored.settings ?? defaultSettings;
+  const language = resolveLanguage(settings);
+  const files = normalizeFiles(stored.files);
+  if (files.length === 0) {
+    return initialWorkspace(language);
+  }
+  return {
+    files,
+    currentId: resolveCurrentId(files, stored.currentId),
+    settings: { ...defaultSettings, ...settings, language },
+  };
 }
 
 export const workspace = reactive<WorkspaceData>(loadWorkspace());
@@ -384,7 +422,7 @@ export function toggleTheme(): void {
   workspace.settings.theme = workspace.settings.theme === 'dark' ? 'light' : 'dark';
 }
 
-export function toggleSetting(key: 'showExplorer' | 'showSideBar' | 'showPreview' | 'scrollSync' | 'lineNumbers' | 'focusMode' | 'wordWrap'): void {
+export function toggleSetting(key: BooleanSettingKey): void {
   workspace.settings[key] = !workspace.settings[key];
 }
 

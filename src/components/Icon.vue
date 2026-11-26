@@ -47,6 +47,7 @@ const icons: Record<string, IconDef> = {
     paths: ['M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M4 16l4.5-4.5a1 1 0 0 1 1.4 0L15 16', 'M15 13l2-2a1 1 0 0 1 1.4 0L21 13'],
     circles: [{ cx: 8.5, cy: 9, r: 1.5 }],
   },
+  printer: { paths: ['M6 9V3h12v6', 'M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2', 'M6 14h12v7H6z'] },
   undo: { paths: ['M9 7L4 12l5 5', 'M4 12h9a6 6 0 0 1 6 6v1'] },
   redo: { paths: ['M15 7l5 5-5 5', 'M20 12h-9a6 6 0 0 0-6 6v1'] },
   toc: { paths: ['M4 6h16', 'M7 12h13', 'M10 18h10'] },
@@ -61,6 +62,15 @@ const icons: Record<string, IconDef> = {
   help: {
     paths: ['M9.1 9a3 3 0 1 1 4.2 2.7c-.8.4-1.3 1.2-1.3 2.1v.2', 'M12 17h.01'],
     circles: [{ cx: 12, cy: 12, r: 9 }],
+  },
+  diagram: {
+    paths: ['M9 5h6', 'M12 9v4', 'M9 19h6'],
+    rects: [
+      { x: 3, y: 3, w: 6, h: 4, rx: 1 },
+      { x: 15, y: 3, w: 6, h: 4, rx: 1 },
+      { x: 3, y: 16, w: 6, h: 4, rx: 1 },
+      { x: 15, y: 16, w: 6, h: 4, rx: 1 },
+    ],
   },
   book: { paths: ['M4 5.5A1.5 1.5 0 0 1 5.5 4H20v16H5.5A1.5 1.5 0 0 1 4 18.5z', 'M4 18.5A1.5 1.5 0 0 1 5.5 17H20'] },
   code: { paths: ['M8 8l-4 4 4 4', 'M16 8l4 4-4 4', 'M13 5l-2 14'] },

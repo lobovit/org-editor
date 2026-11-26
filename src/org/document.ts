@@ -121,18 +121,30 @@ export function splitFieldsFunc(input: string, sep: string): string[] {
   return result;
 }
 
+function isLowSurrogate(code: number): boolean {
+  return code >= 0xdc00 && code <= 0xdfff;
+}
+
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
+function codePointLength(value: number): number {
+  if (Number.isNaN(value)) {
+    return 0;
+  }
+  return value > 0xffff ? 2 : 1;
+}
+
 function prevRune(input: string, i: number): number {
   if (i <= 0) {
     return Number.NaN;
   }
-  const code = input.charCodeAt(i - 1);
-  if (code >= 0xdc00 && code <= 0xdfff && i >= 2) {
-    const high = input.charCodeAt(i - 2);
-    if (high >= 0xd800 && high <= 0xdbff) {
-      return input.codePointAt(i - 2) ?? Number.NaN;
-    }
-  }
-  return input.codePointAt(i - 1) ?? Number.NaN;
+  const isPair =
+    i >= 2 &&
+    isLowSurrogate(input.charCodeAt(i - 1)) &&
+    isHighSurrogate(input.charCodeAt(i - 2));
+  return input.codePointAt(isPair ? i - 2 : i - 1) ?? Number.NaN;
 }
 
 function nextRune(input: string, i: number): number {
@@ -471,6 +483,32 @@ interface InlineTokenResult {
 
 function inlineResult(consumed: number, node: OrgNode | null, rewind = 0): InlineTokenResult {
   return { consumed, node, rewind };
+}
+
+interface InlineScanState {
+  current: number;
+  previous: number;
+}
+
+function consumeInlineResult(
+  nodes: OrgNode[],
+  input: string,
+  state: InlineScanState,
+  result: InlineTokenResult,
+): void {
+  state.current -= result.rewind;
+  if (result.consumed === 0) {
+    state.current += 1;
+    return;
+  }
+  if (state.current > state.previous) {
+    nodes.push({ type: 'text', content: input.slice(state.previous, state.current) });
+  }
+  if (result.node) {
+    nodes.push(result.node);
+  }
+  state.current += result.consumed;
+  state.previous = state.current;
 }
 
 export interface ParseOptions {
@@ -1148,28 +1186,38 @@ export class Document {
   }
 
   private parseAffiliated(index: number, stop: StopFn): [number, OrgNode | null] {
-    const start = index;
-    const meta: Metadata = { caption: [], htmlAttributes: [] };
-    for (; !stop(this, index) && this.tokens[index].kind === 'keyword'; index += 1) {
-      const k = parseKeywordToken(this.tokens[index]);
-      if (k.key === 'CAPTION') {
-        meta.caption.push(this.parseInline(k.value));
-      } else if (k.key === 'ATTR_HTML') {
-        meta.htmlAttributes.push(parseHtmlAttributes(k.value));
-      } else {
-        return [0, null];
-      }
-    }
-    if (stop(this, index)) {
+    const collected = this.collectAffiliated(index, stop);
+    if (!collected) {
       return [0, null];
     }
-    const [consumed, node] = this.parseOne(index, stop);
+    const [consumed, node] = this.parseOne(collected.next, stop);
     if (consumed === 0 || !node) {
       return [0, null];
     }
-    index += consumed;
-    const result: NodeWithMetaNode = { type: 'node-with-meta', node, meta };
-    return [index - start, result];
+    const result: NodeWithMetaNode = {
+      type: 'node-with-meta',
+      node,
+      meta: collected.meta,
+    };
+    return [collected.next + consumed - index, result];
+  }
+
+  private collectAffiliated(
+    index: number,
+    stop: StopFn,
+  ): { meta: Metadata; next: number } | null {
+    const meta: Metadata = { caption: [], htmlAttributes: [] };
+    for (; !stop(this, index) && this.tokens[index].kind === 'keyword'; index += 1) {
+      const keyword = parseKeywordToken(this.tokens[index]);
+      if (keyword.key === 'CAPTION') {
+        meta.caption.push(this.parseInline(keyword.value));
+      } else if (keyword.key === 'ATTR_HTML') {
+        meta.htmlAttributes.push(parseHtmlAttributes(keyword.value));
+      } else {
+        return null;
+      }
+    }
+    return stop(this, index) ? null : { meta, next: index };
   }
 
   /* ----------------------------- footnote ----------------------------- */
@@ -1215,26 +1263,13 @@ export class Document {
 
   parseInline(input: string): OrgNode[] {
     const nodes: OrgNode[] = [];
-    let previous = 0;
-    let current = 0;
-    while (current < input.length) {
-      const result = this.parseInlineToken(input, current);
-      current -= result.rewind;
-      if (result.consumed !== 0) {
-        if (current > previous) {
-          nodes.push({ type: 'text', content: input.slice(previous, current) });
-        }
-        if (result.node) {
-          nodes.push(result.node);
-        }
-        current += result.consumed;
-        previous = current;
-      } else {
-        current += 1;
-      }
+    const state: InlineScanState = { current: 0, previous: 0 };
+    while (state.current < input.length) {
+      const result = this.parseInlineToken(input, state.current);
+      consumeInlineResult(nodes, input, state, result);
     }
-    if (previous < input.length) {
-      nodes.push({ type: 'text', content: input.slice(previous) });
+    if (state.previous < input.length) {
+      nodes.push({ type: 'text', content: input.slice(state.previous) });
     }
     return nodes;
   }
@@ -1325,10 +1360,8 @@ export class Document {
     for (; i < input.length && input[i] === '\n'; i += 1) {
       // count consecutive newlines
     }
-    const before = prevRune(input, start);
-    const after = nextRune(input, i);
-    const beforeLen = Number.isNaN(before) ? 0 : before > 0xffff ? 2 : 1;
-    const afterLen = Number.isNaN(after) ? 0 : after > 0xffff ? 2 : 1;
+    const beforeLen = codePointLength(prevRune(input, start));
+    const afterLen = codePointLength(nextRune(input, i));
     return [i - start, {
       type: 'linebreak',
       count: i - start,
@@ -1712,36 +1745,57 @@ function cellCategory(cell: string): CellCategory {
   return Number.isNaN(Number(cell)) ? 'non-numeric' : 'numeric';
 }
 
-function analyzeColumn(rows: string[][], index: number): ColumnInfo {
-  const info: ColumnInfo = { align: '', length: 0, displayLength: 0 };
-  let numeric = 0;
-  let nonNumeric = 0;
+function columnLength(rows: string[][], index: number): number {
+  let length = 0;
+  for (const columns of rows) {
+    if (index < columns.length) {
+      length = Math.max(length, Array.from(columns[index]).length);
+    }
+  }
+  return length;
+}
 
+function columnAlignment(rows: string[][], index: number): CellAlignment {
+  const result: CellAlignment = { align: '', displayLength: 0 };
+  for (const columns of rows) {
+    if (index >= columns.length) {
+      continue;
+    }
+    const alignment = cellAlignment(columns[index], columns);
+    if (alignment) {
+      result.align = alignment.align || result.align;
+      result.displayLength = alignment.displayLength || result.displayLength;
+    }
+  }
+  return result;
+}
+
+function countColumnCategories(rows: string[][], index: number): { numeric: number; nonNumeric: number } {
+  const counts: Record<CellCategory, number> = {
+    numeric: 0,
+    'non-numeric': 0,
+    empty: 0,
+  };
   for (const columns of rows) {
     if (index >= columns.length) {
       continue;
     }
     const cell = columns[index];
-    info.length = Math.max(info.length, Array.from(cell).length);
-
-    const alignment = cellAlignment(cell, columns);
-    if (alignment) {
-      info.align = alignment.align || info.align;
-      info.displayLength = alignment.displayLength || info.displayLength;
-      continue;
-    }
-    const category = cellCategory(cell);
-    if (category === 'numeric') {
-      numeric += 1;
-    } else if (category === 'non-numeric') {
-      nonNumeric += 1;
-    }
+    const category = cellAlignment(cell, columns) ? 'empty' : cellCategory(cell);
+    counts[category] += 1;
   }
+  return { numeric: counts.numeric, nonNumeric: counts['non-numeric'] };
+}
 
-  if (info.align === '' && numeric >= nonNumeric) {
-    info.align = 'right';
-  }
-  return info;
+function analyzeColumn(rows: string[][], index: number): ColumnInfo {
+  const alignment = columnAlignment(rows, index);
+  const { numeric, nonNumeric } = countColumnCategories(rows, index);
+  const align = alignment.align || (numeric >= nonNumeric ? 'right' : '');
+  return {
+    align,
+    length: columnLength(rows, index),
+    displayLength: alignment.displayLength,
+  };
 }
 
 function getColumnInfos(rows: string[][]): ColumnInfo[] {

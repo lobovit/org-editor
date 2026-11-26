@@ -35,6 +35,10 @@ export function workspaceData(options: SeedOptions = {}): unknown {
       lineNumbers: true,
       focusMode: false,
       wordWrap: true,
+      highContrast: false,
+      reduceMotion: false,
+      underlineLinks: false,
+      comfortableSpacing: false,
     },
   };
 }

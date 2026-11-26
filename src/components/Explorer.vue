@@ -85,6 +85,7 @@ function formatDate(timestamp: number): string {
       <button
         class="icon-btn icon-btn--sm"
         :title="t('explorer.newFile')"
+        :aria-label="t('explorer.newFile')"
         data-testid="new-file"
         @click="addFile()"
       >
@@ -101,30 +102,49 @@ function formatDate(timestamp: number): string {
         :title="formatDate(file.updatedAt)"
         data-testid="file-row"
         :data-file-id="file.id"
-        @click="selectFile(file.id)"
       >
-        <Icon name="file" :size="16" class="file-row__icon" />
-        <input
-          v-if="editingId === file.id"
-          v-model="draft"
-          class="file-row__input"
-          spellcheck="false"
-          @click.stop
-          @keydown.enter.prevent="commitRename"
-          @keydown.esc.prevent="cancelRename"
-          @blur="commitRename"
-        />
-        <span v-else class="file-row__name" @dblclick.stop="startRename(file.id, file.name)">
-          {{ file.name }}
-        </span>
+        <template v-if="editingId === file.id">
+          <Icon name="file" :size="16" class="file-row__icon" />
+          <input
+            v-model="draft"
+            class="file-row__input"
+            :aria-label="t('explorer.rename')"
+            spellcheck="false"
+            @keydown.enter.prevent="commitRename"
+            @keydown.esc.prevent="cancelRename"
+            @blur="commitRename"
+          />
+        </template>
+        <button
+          v-else
+          class="file-row__main"
+          :aria-current="file.id === workspace.currentId ? 'true' : undefined"
+          @click="selectFile(file.id)"
+          @dblclick="startRename(file.id, file.name)"
+        >
+          <Icon name="file" :size="16" class="file-row__icon" />
+          <span class="file-row__name">{{ file.name }}</span>
+        </button>
         <span class="file-row__actions">
-          <button :title="t('explorer.rename')" @click.stop="startRename(file.id, file.name)">
+          <button
+            :title="t('explorer.rename')"
+            :aria-label="t('explorer.rename')"
+            @click.stop="startRename(file.id, file.name)"
+          >
             <Icon name="pencil" :size="14" />
           </button>
-          <button :title="t('explorer.duplicate')" @click.stop="duplicateFile(file.id)">
+          <button
+            :title="t('explorer.duplicate')"
+            :aria-label="t('explorer.duplicate')"
+            @click.stop="duplicateFile(file.id)"
+          >
             <Icon name="copy" :size="14" />
           </button>
-          <button :title="t('explorer.delete')" @click.stop="remove(file.id)">
+          <button
+            :title="t('explorer.delete')"
+            :aria-label="t('explorer.delete')"
+            @click.stop="remove(file.id)"
+          >
             <Icon name="trash" :size="14" />
           </button>
         </span>

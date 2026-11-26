@@ -25,12 +25,17 @@ account, backend, or TeX installation is required.
 - CodeMirror 6 editor with Org syntax highlighting and toolbar formatting.
 - Org parser and HTML writer covering headings, lists, tables, blocks, links, footnotes and more.
 - Native `moderncv` rendering for resumes, including contact macros and date alignment.
+- Mermaid diagrams rendered as SVG from `#+BEGIN_SRC mermaid` blocks, in preview and exports.
 - File explorer with automatic local persistence.
-- Example library with ready-to-use Org templates for résumés, tables, lists, tasks, notes, code and more.
-- Outline panel, document statistics, task counters and automatic TOC.
+- Example library with ready-to-use Org templates for résumés, tables, lists, tasks, notes, code, book manuscripts, reports, diagrams and more.
+- Document panel with outline, statistics and task counters, plus automatic TOC.
 - Light/dark themes, focus mode, word wrap and adjustable font size.
 - English and Portuguese UI.
-- Export to `.org`, standalone HTML and PDF (vector text via the browser print dialog).
+- Accessibility settings for high contrast, reduced motion, underlined links and comfortable spacing.
+- Keyboard-friendly tabs, outline and file list with visible focus states.
+- Responsive layout with a mobile toolbar row, stacked panes and a full-screen preview on phones.
+- Export to `.org`, standalone HTML and PDF, or print directly via the browser print pipeline.
+- About dialog with version, license and source link.
 
 ## moderncv resumes
 
@@ -58,7 +63,14 @@ accent color, contact details and entry dates are derived from `#+LATEX_HEADER`.
 | Blocks | `SRC`, `QUOTE`, `EXAMPLE`, `EXPORT`, generic blocks, affiliated captions and HTML attributes |
 | Lists | Ordered, unordered, checkboxes, descriptive lists and nesting |
 | Tables | Alignment rules, numeric columns and header separators |
-| Export | Org, standalone HTML, PDF and copy-to-clipboard |
+| Export | Org, standalone HTML, PDF, print and copy-to-clipboard |
+
+## References
+
+- [Org mode](https://orgmode.org/)
+- [Org mode manual](https://orgmode.org/manual/)
+- [Org syntax reference](https://orgmode.org/worg/dev/org-syntax.html)
+- [Org mode quickstart](https://orgmode.org/quickstart.html)
 
 ## Getting started
 
@@ -73,8 +85,8 @@ make dev
 
 Open <http://localhost:8080>.
 
-For the full make target list, testing and commit conventions, see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for make targets, tests and commit conventions.
+See [CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## License
 

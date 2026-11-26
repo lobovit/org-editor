@@ -353,4 +353,290 @@ Choose formats that survive tool changes. See [[https://orgmode.org][Org mode]] 
 - [[https://www.gnu.org/software/emacs/][GNU Emacs]]
 `,
   },
+  {
+    id: 'book',
+    icon: 'book',
+    titleKey: 'example.book.title',
+    descriptionKey: 'example.book.desc',
+    fileName: 'Book manuscript.org',
+    content: String.raw`#+TITLE: The Quiet Cartographer
+#+AUTHOR: Jordan Avery
+#+DATE: 2026
+#+LANGUAGE: en
+#+OPTIONS: toc:t num:t
+#+LATEX_CLASS: book
+#+LATEX_CLASS_OPTIONS: [12pt,a4paper]
+#+LATEX_HEADER: \usepackage{fancyhdr}
+#+LATEX_HEADER: \pagestyle{fancy}
+#+LATEX_HEADER: \fancyhf{}
+#+LATEX_HEADER: \fancyfoot[C]{\thepage}
+#+LATEX_HEADER: \renewcommand{\headrulewidth}{0pt}
+
+# Front matter goes here: title page, copyright and dedication.
+# Page numbers and page breaks are applied when exporting to PDF. In the
+# browser, enable headers and footers in the print dialog.
+
+#+TOC: headlines 2
+
+* Part I — The Coast
+
+** Chapter 1 — Low Tide
+The morning arrived quietly over the harbor.[fn:harbor]
+
+The map on the kitchen table showed a coastline that no longer existed.
+
+-----
+
+By noon the tide had turned, and the boats came back one by one.
+
+#+HTML: <div style="page-break-before: always;"></div>
+
+** Chapter 2 — The Map Room
+The map room smelled of paper and salt.
+
+* Part II — The Interior
+
+** Chapter 3 — North
+The road north was longer than the map promised.
+
+#+HTML: <div style="page-break-before: always;"></div>
+
+** Chapter 4 — The Quiet Cartographer
+At the end of the road, the cartographer closed the book.
+
+[fn:harbor] The harbor appears again in Chapter 3.
+`,
+  },
+  {
+    id: 'thesis',
+    icon: 'file',
+    titleKey: 'example.thesis.title',
+    descriptionKey: 'example.thesis.desc',
+    fileName: 'Thesis report.org',
+    content: String.raw`#+TITLE: Adaptive Caching for Distributed Systems
+#+AUTHOR: Jordan Avery
+#+DATE: 2026
+#+LANGUAGE: en
+#+OPTIONS: toc:t num:t
+#+LATEX_CLASS: report
+#+LATEX_CLASS_OPTIONS: [12pt,a4paper]
+#+LATEX_HEADER: \usepackage{fancyhdr}
+#+LATEX_HEADER: \pagestyle{fancy}
+#+LATEX_HEADER: \fancyhf{}
+#+LATEX_HEADER: \fancyfoot[R]{\thepage}
+#+LATEX_HEADER: \renewcommand{\headrulewidth}{0pt}
+
+# Abstract and page numbering are common front-matter examples.
+#+TOC: headlines 2
+
+* Abstract
+This report studies adaptive caching strategies for distributed systems.
+We compare static and workload-aware eviction policies under read-heavy
+and write-heavy traffic.
+
+#+BEGIN_QUOTE
+Keywords: distributed systems, caching, latency, eviction policies
+#+END_QUOTE
+
+#+HTML: <div style="page-break-before: always;"></div>
+
+* Introduction
+Caching reduces latency, but static policies often waste memory.[fn:cache]
+
+* Background
+** Cache coherence
+Coherence protocols keep replicas consistent across nodes.
+
+** Eviction policies
+- LRU
+- LFU
+- ARC
+
+* Method
+We model request streams and measure hit ratio and tail latency.
+
+* Results
+#+CAPTION: Latency by workload
+#+ATTR_HTML: :class results-table
+| Workload | Baseline | Adaptive |
+|----------+----------+----------|
+| Read     |     12ms |      9ms |
+| Write    |     18ms |     14ms |
+
+* Discussion
+Adaptive policies reduce tail latency under mixed workloads.
+
+* Conclusion
+Workload-aware caching is a practical improvement for read-heavy systems.
+
+* References
+- J. Avery. /Adaptive Caching/. 2026.
+- A. Example. /Distributed Systems/. 2024.
+
+* Appendix
+Detailed derivations and additional measurements.
+
+# Print page numbers with the PDF export dialog or a LaTeX pipeline.
+#+HTML: <div style="page-break-before: always;"></div>
+
+[fn:cache] See the Method section for the request-stream model.
+`,
+  },
+  {
+    id: 'diagrams',
+    icon: 'diagram',
+    titleKey: 'example.diagrams.title',
+    descriptionKey: 'example.diagrams.desc',
+    fileName: 'Diagrams.org',
+    content: String.raw`#+TITLE: Diagrams with Mermaid
+#+OPTIONS: toc:nil
+
+Mermaid blocks render as SVG in the preview and in HTML/PDF exports.
+
+* Flowchart
+#+BEGIN_SRC mermaid
+flowchart LR
+  A[Idea] --> B{Ready?}
+  B -- yes --> C[Write]
+  B -- no --> D[Research]
+  D --> B
+#+END_SRC
+
+* Sequence diagram
+#+BEGIN_SRC mermaid
+sequenceDiagram
+  participant U as User
+  participant A as API
+  participant D as Database
+  U->>A: Request profile
+  A->>D: SELECT user
+  D-->>A: Row
+  A-->>U: JSON
+#+END_SRC
+
+* Class diagram (UML)
+#+BEGIN_SRC mermaid
+classDiagram
+  class Document {
+    +String title
+    +render()
+  }
+  class OrgDocument {
+    +parse()
+  }
+  Document <|-- OrgDocument
+#+END_SRC
+
+* State diagram
+#+BEGIN_SRC mermaid
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Review
+  Review --> Published
+  Review --> Draft
+  Published --> [*]
+#+END_SRC
+
+* ER diagram
+#+BEGIN_SRC mermaid
+erDiagram
+  AUTHOR ||--o{ DOCUMENT : writes
+  DOCUMENT ||--o{ TAG : has
+#+END_SRC
+
+* Gantt
+#+BEGIN_SRC mermaid
+gantt
+  title Release plan
+  dateFormat YYYY-MM-DD
+  section Design
+  Research :a1, 2026-01-05, 5d
+  Prototype :a2, after a1, 7d
+  section Build
+  Implement :b1, after a2, 10d
+  Test :b2, after b1, 5d
+#+END_SRC
+
+* Pie chart
+#+BEGIN_SRC mermaid
+pie title Time allocation
+  "Writing" : 45
+  "Research" : 25
+  "Editing" : 20
+  "Review" : 10
+#+END_SRC
+`,
+  },
+  {
+    id: 'uml',
+    icon: 'diagram',
+    titleKey: 'example.uml.title',
+    descriptionKey: 'example.uml.desc',
+    fileName: 'UML diagrams.org',
+    content: String.raw`#+TITLE: UML diagrams
+#+OPTIONS: toc:nil
+
+Mermaid covers use case, class, sequence, state and activity diagrams.
+
+* Use case
+#+BEGIN_SRC mermaid
+flowchart LR
+  Actor((User)) --> UC1[Create note]
+  Actor --> UC2[Search notes]
+  UC1 --> System[(OrgEdit)]
+  UC2 --> System
+#+END_SRC
+
+* Class diagram
+#+BEGIN_SRC mermaid
+classDiagram
+  class Document {
+    +String title
+    +List~String~ tags
+    +render() String
+  }
+  class Headline {
+    +int level
+    +String status
+  }
+  class ListBlock {
+    +String kind
+    +addItem()
+  }
+  Document "1" *-- "many" Headline
+  Document "1" *-- "many" ListBlock
+#+END_SRC
+
+* Sequence diagram
+#+BEGIN_SRC mermaid
+sequenceDiagram
+  autonumber
+  Client->>Editor: type text
+  Editor->>Parser: parse(content)
+  Parser-->>Editor: AST
+  Editor->>Preview: render(html)
+  Preview-->>Client: updated view
+#+END_SRC
+
+* State diagram
+#+BEGIN_SRC mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Parsing: content changed
+  Parsing --> Rendering
+  Rendering --> Idle
+#+END_SRC
+
+* Activity diagram
+#+BEGIN_SRC mermaid
+flowchart TD
+  Start([Start]) --> Load[Load workspace]
+  Load --> Edit[Edit document]
+  Edit --> Parse[Parse Org]
+  Parse --> Preview[Render preview]
+  Preview --> Save[Save locally]
+  Save --> End([End])
+#+END_SRC
+`,
+  },
 ];

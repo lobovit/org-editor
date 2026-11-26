@@ -95,6 +95,7 @@ const focusModeTheme = EditorView.theme({
 const lineNumbersCompartment = new Compartment();
 const focusModeCompartment = new Compartment();
 const wordWrapCompartment = new Compartment();
+const ariaLabelCompartment = new Compartment();
 
 export interface CursorInfo {
   line: number;
@@ -109,6 +110,7 @@ export interface EditorHandle {
   setLineNumbers(enabled: boolean): void;
   setFocusMode(enabled: boolean): void;
   setWordWrap(enabled: boolean): void;
+  setAriaLabel(label: string): void;
 }
 
 export interface CreateEditorOptions {
@@ -117,6 +119,7 @@ export interface CreateEditorOptions {
   lineNumbers: boolean;
   focusMode: boolean;
   wordWrap: boolean;
+  ariaLabel: string;
   onChange: (value: string) => void;
   onCursor: (info: CursorInfo) => void;
 }
@@ -143,6 +146,9 @@ export function createEditor(options: CreateEditorOptions): EditorHandle {
       lineNumbersCompartment.of(options.lineNumbers ? lineNumbers() : []),
       wordWrapCompartment.of(options.wordWrap ? EditorView.lineWrapping : []),
       focusModeCompartment.of(options.focusMode ? focusModeTheme : []),
+      ariaLabelCompartment.of(
+        EditorView.contentAttributes.of({ 'aria-label': options.ariaLabel }),
+      ),
       history(),
       drawSelection(),
       dropCursor(),
@@ -213,6 +219,13 @@ export function createEditor(options: CreateEditorOptions): EditorHandle {
     setWordWrap(enabled: boolean): void {
       view.dispatch({
         effects: wordWrapCompartment.reconfigure(enabled ? EditorView.lineWrapping : []),
+      });
+    },
+    setAriaLabel(label: string): void {
+      view.dispatch({
+        effects: ariaLabelCompartment.reconfigure(
+          EditorView.contentAttributes.of({ 'aria-label': label }),
+        ),
       });
     },
   };

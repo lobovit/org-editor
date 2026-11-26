@@ -29,8 +29,17 @@ body{
   .org-preview pre{white-space:pre-wrap}
 }`;
 
-export function buildHtmlDocument(name: string, content: string): string {
+async function renderDiagrams(html: string): Promise<string> {
+  if (!html.includes('class="mermaid"')) {
+    return html;
+  }
+  const { renderMermaidInHtml } = await import('./diagrams');
+  return renderMermaidInHtml(html);
+}
+
+export async function buildHtmlDocument(name: string, content: string): Promise<string> {
   const { html, doc } = renderOrg(content, { includeToc: true });
+  const rendered = await renderDiagrams(html);
   const cv = isModerncv(doc);
   const title = name.replace(/\.org$/i, '').trim() || t('export.document');
   const lang = locale.value === 'pt' ? 'pt-BR' : 'en';
@@ -48,7 +57,7 @@ ${orgCss}
 </head>
 <body>
 <main class="page${cv ? ' page--cv' : ''} org-preview">
-${html}
+${rendered}
 </main>
 </body>
 </html>
@@ -72,9 +81,10 @@ export function exportOrg(file: OrgFile): void {
   download(name, file.content, 'text/plain');
 }
 
-export function exportHtml(file: OrgFile): void {
+export async function exportHtml(file: OrgFile): Promise<void> {
   const base = file.name.replace(/\.org$/i, '');
-  download(`${base}.html`, buildHtmlDocument(file.name, file.content), 'text/html');
+  const html = await buildHtmlDocument(file.name, file.content);
+  download(`${base}.html`, html, 'text/html');
 }
 
 function openPrintWindow(html: string): void {
@@ -90,13 +100,11 @@ function openPrintWindow(html: string): void {
 }
 
 /**
- * Export to PDF using the browser's print pipeline (vector text, selectable).
- * A hidden same-origin iframe holds the standalone document so the user can
- * pick "Save as PDF" without leaving the editor. This avoids bundling a
- * heavyweight HTML-to-canvas PDF library and keeps the CV text crisp.
+ * Print using the browser pipeline (vector text, selectable). A hidden
+ * same-origin iframe holds the standalone document, so the user can print or
+ * pick "Save as PDF" without leaving the editor.
  */
-export function exportPdf(file: OrgFile): void {
-  const html = buildHtmlDocument(file.name, file.content);
+function openPrintDialog(html: string): void {
   const iframe = document.createElement('iframe');
   iframe.setAttribute('aria-hidden', 'true');
   iframe.style.position = 'fixed';
@@ -152,8 +160,17 @@ export function exportPdf(file: OrgFile): void {
   setTimeout(trigger, 1500);
 }
 
+export async function printDocument(file: OrgFile): Promise<void> {
+  const html = await buildHtmlDocument(file.name, file.content);
+  openPrintDialog(html);
+}
+
+export async function exportPdf(file: OrgFile): Promise<void> {
+  await printDocument(file);
+}
+
 export async function copyHtml(file: OrgFile): Promise<void> {
-  const html = buildHtmlDocument(file.name, file.content);
+  const html = await buildHtmlDocument(file.name, file.content);
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(html);
     return;

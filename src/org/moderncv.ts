@@ -100,10 +100,7 @@ function readOptionalArgument(input: string, index: number): { options: string; 
   return { options: input.slice(i + 1, end), next: skipWhitespace(input, end + 1) };
 }
 
-function readBracedGroup(input: string, index: number): { value: string; next: number } | null {
-  if (input[index] !== '{') {
-    return null;
-  }
+function findClosingBrace(input: string, index: number): number {
   let depth = 0;
   for (let i = index; i < input.length; i += 1) {
     if (input[i] === '{') {
@@ -111,11 +108,22 @@ function readBracedGroup(input: string, index: number): { value: string; next: n
     } else if (input[i] === '}') {
       depth -= 1;
       if (depth === 0) {
-        return { value: input.slice(index + 1, i), next: skipWhitespace(input, i + 1) };
+        return i;
       }
     }
   }
-  return null;
+  return -1;
+}
+
+function readBracedGroup(input: string, index: number): { value: string; next: number } | null {
+  if (input[index] !== '{') {
+    return null;
+  }
+  const end = findClosingBrace(input, index);
+  if (end === -1) {
+    return null;
+  }
+  return { value: input.slice(index + 1, end), next: skipWhitespace(input, end + 1) };
 }
 
 function readArguments(input: string, index: number): { args: string[]; next: number } {

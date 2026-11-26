@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { t } from '../i18n';
 import { currentFile, currentHtml, workspace } from '../store/workspace';
 import { emitScroll, onScroll } from '../editor/scrollBus';
 
 const scroller = ref<HTMLDivElement | null>(null);
+const article = ref<HTMLElement | null>(null);
 const settings = workspace.settings;
 
 let syncing = false;
 let off: (() => void) | null = null;
+let diagramTimer: ReturnType<typeof setTimeout> | undefined;
 
 function handlePreviewScroll(): void {
   if (syncing || !scroller.value || !settings.scrollSync) {
@@ -17,6 +20,28 @@ function handlePreviewScroll(): void {
   const max = el.scrollHeight - el.clientHeight;
   emitScroll('editor', max > 0 ? el.scrollTop / max : 0);
 }
+
+function scheduleDiagrams(): void {
+  if (diagramTimer) {
+    clearTimeout(diagramTimer);
+  }
+  diagramTimer = setTimeout(async () => {
+    const root = article.value;
+    if (!root || !root.querySelector('pre.mermaid:not([data-processed])')) {
+      return;
+    }
+    try {
+      const { renderMermaidIn } = await import('../diagrams');
+      await renderMermaidIn(root);
+    } catch {
+      // Keep the Mermaid source visible if the renderer cannot load.
+    }
+  }, 120);
+}
+
+watch(currentHtml, () => {
+  nextTick(scheduleDiagrams);
+});
 
 onMounted(() => {
   off = onScroll('preview', (ratio) => {
@@ -31,6 +56,7 @@ onMounted(() => {
       syncing = false;
     });
   });
+  nextTick(scheduleDiagrams);
 });
 
 watch(
@@ -58,7 +84,10 @@ function onClick(event: MouseEvent): void {
     const target =
       (document.getElementById(id) as HTMLElement | null) ??
       (container.querySelector(`[id="${id.replace(/"/g, '\\"')}"]`) as HTMLElement | null);
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target?.scrollIntoView({
+      behavior: settings.reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
   } else if (/^https?:/i.test(href)) {
     event.preventDefault();
     window.open(href, '_blank', 'noopener,noreferrer');
@@ -66,6 +95,9 @@ function onClick(event: MouseEvent): void {
 }
 
 onBeforeUnmount(() => {
+  if (diagramTimer) {
+    clearTimeout(diagramTimer);
+  }
   off?.();
 });
 </script>
@@ -79,8 +111,10 @@ onBeforeUnmount(() => {
       @scroll.passive="handlePreviewScroll"
     >
       <article
+        ref="article"
         class="org-preview preview-doc"
         data-testid="preview"
+        :aria-label="t('preview.ariaLabel')"
         :style="{ fontSize: `${settings.fontSize}px` }"
         @click="onClick"
         v-html="currentHtml"

@@ -116,6 +116,18 @@ const tokenHeadline: TokenHandler = (stream, state) => {
   return 'heading';
 };
 
+function matchLineConstruct(stream: StringStream): TokenResult {
+  for (const [pattern, token] of lineConstructs) {
+    if (stream.match(pattern)) {
+      if (token !== 'bullet') {
+        stream.skipToEnd();
+      }
+      return token;
+    }
+  }
+  return undefined;
+}
+
 const tokenLineStart: TokenHandler = (stream, state) => {
   if (!stream.sol()) {
     return undefined;
@@ -129,15 +141,7 @@ const tokenLineStart: TokenHandler = (stream, state) => {
     state.inHeadline = true;
     return 'heading';
   }
-  for (const [pattern, token] of lineConstructs) {
-    if (stream.match(pattern)) {
-      if (token !== 'bullet') {
-        stream.skipToEnd();
-      }
-      return token;
-    }
-  }
-  return undefined;
+  return matchLineConstruct(stream);
 };
 
 const tokenInline: TokenHandler = (stream) => {

@@ -11,7 +11,24 @@ export const cursor = reactive({
 export const ui = reactive({
   toast: '',
   toastType: 'info' as 'info' | 'success' | 'error',
+  aboutOpen: false,
 });
+
+let aboutTrigger: HTMLElement | null = null;
+
+export function openAbout(): void {
+  aboutTrigger =
+    typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+  ui.aboutOpen = true;
+}
+
+export function closeAbout(): void {
+  ui.aboutOpen = false;
+  aboutTrigger?.focus();
+  aboutTrigger = null;
+}
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 

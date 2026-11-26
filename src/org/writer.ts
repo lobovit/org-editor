@@ -297,7 +297,9 @@ export class HtmlWriter {
   }
 
   private writeText(node: Extract<OrgNode, { type: 'text' }>): void {
-    if (!this.htmlEscape || this.doc.GetOption('e') === 'nil' || node.raw) {
+    if (!this.htmlEscape) {
+      this.write(node.content);
+    } else if (this.doc.GetOption('e') === 'nil' || node.raw) {
       this.write(escapeHtml(node.content));
     } else {
       this.write(escapeHtml(replaceOrgEntities(node.content)));
@@ -634,26 +636,26 @@ export class HtmlWriter {
   private writeBlock(block: BlockNode): void {
     const content = this.blockContent(block.name, block.children);
     const params = parameterMap(block.parameters);
+    this.writeBlockContent(block, content, params);
+    if (block.result && params[':exports'] !== 'code' && params[':exports'] !== 'none') {
+      this.writeNode(block.result);
+    }
+  }
+
+  private writeBlockContent(
+    block: BlockNode,
+    content: string,
+    params: Record<string, string>,
+  ): void {
     switch (block.name) {
-      case 'SRC': {
-        if (params[':exports'] === 'results' || params[':exports'] === 'none') {
-          break;
-        }
-        let body = content;
-        if (params[':noweb'] === 'strip-export') {
-          body = body.replace(/<<[^>]+>>/g, '');
-        }
-        const lang = block.parameters.length >= 1 ? block.parameters[0].toLowerCase() : 'text';
-        this.write(`<div class="src src-${escapeHtml(lang)}">\n`);
-        this.write(this.highlightCodeBlock(body, lang, false, params));
-        this.write('\n</div>\n');
+      case 'SRC':
+        this.writeSrcBlock(block, content, params);
         break;
-      }
       case 'EXAMPLE':
         this.write(`<pre class="example">\n${escapeHtml(content)}\n</pre>\n`);
         break;
       case 'EXPORT':
-        if (block.parameters.length >= 1 && block.parameters[0].toLowerCase() === 'html') {
+        if (this.isHtmlExport(block)) {
           this.write(`${content}\n`);
         }
         break;
@@ -671,9 +673,28 @@ export class HtmlWriter {
         this.write(`${content}</div>\n`);
         break;
     }
-    if (block.result && params[':exports'] !== 'code' && params[':exports'] !== 'none') {
-      this.writeNode(block.result);
+  }
+
+  private writeSrcBlock(block: BlockNode, content: string, params: Record<string, string>): void {
+    if (params[':exports'] === 'results' || params[':exports'] === 'none') {
+      return;
     }
+    const lang = block.parameters.length >= 1 ? block.parameters[0].toLowerCase() : 'text';
+    if (lang === 'mermaid') {
+      this.write(
+        `<div class="diagram diagram--mermaid"><pre class="mermaid">${escapeHtml(content)}</pre></div>\n`,
+      );
+      return;
+    }
+    const body =
+      params[':noweb'] === 'strip-export' ? content.replace(/<<[^>]+>>/g, '') : content;
+    this.write(`<div class="src src-${escapeHtml(lang)}">\n`);
+    this.write(this.highlightCodeBlock(body, lang, false, params));
+    this.write('\n</div>\n');
+  }
+
+  private isHtmlExport(block: BlockNode): boolean {
+    return block.parameters.length >= 1 && block.parameters[0].toLowerCase() === 'html';
   }
 
   private writeExample(example: ExampleNode): void {

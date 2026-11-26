@@ -50,6 +50,8 @@ make e2e
 - `make e2e` runs Playwright. Use `data-testid` selectors and seed deterministic workspaces instead of relying on sample files.
 - `make quality` runs the strict TypeScript check and the cognitive-complexity budget. Keep functions at or below 15; `make complexity` reports the current outliers.
 - Cover both languages and both themes when changing UI.
+- Accessibility: keep controls keyboard reachable, add accessible names to icon-only buttons, and verify focus, high contrast and reduced motion.
+- Check phone and tablet widths when changing layout; keep the toolbar reachable and avoid horizontal overflow.
 - Parser changes must handle malformed input without hanging or throwing.
 
 ## Code conventions
@@ -67,7 +69,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/), terse and exac
 
 - Format: `<type>(<scope>): <imperative summary>`; the scope is optional.
 - Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `build`, `ci`, `style`, `revert`.
-- Imperative mood: "add", "fix", "remove" — not "added", "adds" or "adding".
+- Imperative mood: "add", "fix", "remove", not "added", "adds" or "adding".
 - Subject at or below 50 characters when possible, hard cap 72. No trailing period.
 - Add a body only for non-obvious reasons, breaking changes, migration notes or linked issues.
 - Wrap the body at 72 characters, use `-` bullets, and put `Closes #42` or `Refs #17` at the end.

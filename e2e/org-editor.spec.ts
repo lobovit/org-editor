@@ -1,5 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { cvOrg } from './fixtures/cv';
+import { diagramOrg } from './fixtures/diagram';
 import { STORAGE_KEY, gotoApp, seed, setEditorContent } from './helpers';
 
 test.describe('OrgEdit', () => {
@@ -62,7 +64,7 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
 
     await page.getByTestId('toggle-sidebar').click();
     await page.getByTestId('tab-examples').click();
-    await expect(page.locator('[data-testid^="example-"]')).toHaveCount(8);
+    await expect(page.locator('[data-testid^="example-"]')).toHaveCount(12);
 
     await page.getByTestId('example-tables').click();
     await expect(page.getByTestId('status-file')).toHaveText('Tables example.org');
@@ -70,6 +72,22 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
     const preview = page.getByTestId('preview');
     await expect(preview.getByRole('heading', { name: 'Basic table' })).toBeVisible();
     await expect(preview.locator('table').first()).toBeVisible();
+
+    await page.getByTestId('example-book').click();
+    await expect(page.getByTestId('status-file')).toHaveText('Book manuscript.org');
+    await expect(
+      preview.getByRole('heading', { name: /^Part I — The Coast$/ }),
+    ).toBeVisible();
+    await expect(preview.locator('nav')).toBeVisible();
+    await expect(preview.locator('.footnotes')).toBeVisible();
+
+    await page.getByTestId('example-diagrams').click();
+    await expect(page.getByTestId('status-file')).toHaveText('Diagrams.org');
+    const diagram = preview.locator('.diagram svg').first();
+    await expect(diagram).toBeVisible({ timeout: 15_000 });
+    await expect(diagram).not.toHaveAttribute('aria-roledescription', 'error');
+    await expect(preview.locator('.diagram--error')).toHaveCount(0);
+    await expect(preview.locator('.diagram svg .error-text')).toHaveCount(0);
 
     await page.getByTestId('example-cv').click();
     await expect(page.getByTestId('status-file')).toHaveText('Resume example.org');
@@ -115,6 +133,53 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
     await page.getByTestId('lang-en').click();
     await expect(page.getByTestId('explorer-title')).toHaveText('Files');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('applies and persists accessibility settings', async ({ page }) => {
+    await seed(page);
+    await gotoApp(page);
+    await page.getByTestId('toggle-sidebar').click();
+
+    const html = page.locator('html');
+    await page.getByTestId('toggle-row-highContrast').click();
+    await expect(html).toHaveAttribute('data-contrast', 'high');
+
+    await page.getByTestId('toggle-row-reduceMotion').click();
+    await expect(html).toHaveAttribute('data-reduce-motion', 'true');
+
+    await page.getByTestId('toggle-row-underlineLinks').click();
+    await expect(html).toHaveAttribute('data-underline-links', 'true');
+
+    await page.getByTestId('toggle-row-comfortableSpacing').click();
+    await expect(html).toHaveAttribute('data-spacing', 'comfortable');
+
+    await page.waitForTimeout(400);
+    await page.reload();
+    await expect(page.getByTestId('preview')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+    await expect(page.locator('html')).toHaveAttribute('data-reduce-motion', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-underline-links', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-spacing', 'comfortable');
+  });
+
+  test('supports keyboard navigation in sidebar tabs and files', async ({ page }) => {
+    await seed(page);
+    await gotoApp(page);
+
+    await page.getByTestId('toggle-sidebar').click();
+    await page.getByTestId('tab-settings').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('tab-examples')).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('tab-document')).toHaveAttribute('aria-selected', 'true');
+
+    await page.getByTestId('toggle-explorer').click();
+    await page.getByTestId('new-file').click();
+    const fileButtons = page.locator('.file-row__main');
+    await expect(fileButtons).toHaveCount(2);
+    await fileButtons.nth(1).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('status-file')).toHaveText('Test.org');
   });
 
   test('creates and renames a file', async ({ page }) => {
@@ -185,6 +250,85 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
     await expect(frame!.locator('main.page--cv')).toHaveCount(1);
   });
 
+  test('prints the current document', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.print = () => {
+        (window as unknown as { __orgeditPrinted?: boolean }).__orgeditPrinted = true;
+      };
+    });
+    await seed(page, { content: '* Print me\n' });
+    await gotoApp(page);
+
+    await page.getByTestId('print-document').click();
+
+    await expect
+      .poll(async () => {
+        const frame = page.frames().find((f) => f !== page.mainFrame());
+        if (!frame) {
+          return false;
+        }
+        try {
+          return (await frame.getByRole('heading', { name: 'Print me' }).count()) > 0;
+        } catch {
+          return false;
+        }
+      })
+      .toBe(true);
+  });
+
+  test('opens and closes the About dialog', async ({ page }) => {
+    await seed(page);
+    await gotoApp(page);
+
+    await page.getByTestId('about-open').click();
+    const modal = page.getByTestId('about-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal).toContainText('OrgEdit');
+    await expect(modal).toContainText('Version');
+    await expect(modal).toContainText('GNU GPLv3');
+    await expect(modal).toContainText('github.com/lobovit/org-editor');
+
+    await page.getByTestId('about-close').click();
+    await expect(modal).toBeHidden();
+  });
+
+  test('renders Mermaid diagrams in preview and HTML export', async ({ page }) => {
+    await seed(page, { name: 'Diagram.org', content: diagramOrg });
+    await gotoApp(page);
+
+    const preview = page.getByTestId('preview');
+    const diagram = preview.locator('.diagram svg').first();
+    await expect(diagram).toBeVisible({ timeout: 15_000 });
+    await expect(diagram).not.toHaveAttribute('aria-roledescription', 'error');
+    await expect(preview.locator('.diagram--error')).toHaveCount(0);
+
+    await page.getByTestId('toggle-sidebar').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId('export-html').click(),
+    ]);
+    const path = await download.path();
+    expect(path).toBeTruthy();
+    const html = await readFile(path as string, 'utf8');
+    expect(html).toContain('<svg');
+    expect(html).toContain('class="diagram');
+    expect(html).not.toContain('Syntax error in text');
+    expect(html).not.toContain('aria-roledescription="error"');
+  });
+
+  test('escapes raw blocks exactly once', async ({ page }) => {
+    await seed(page, {
+      content:
+        '#+BEGIN_SRC html\n<div>x</div>\n#+END_SRC\n\n#+BEGIN_EXAMPLE\na < b\n#+END_EXAMPLE\n',
+    });
+    await gotoApp(page);
+
+    const preview = page.getByTestId('preview');
+    await expect(preview.locator('.src code')).toContainText('<div>x</div>');
+    await expect(preview.locator('pre.example')).toContainText('a < b');
+    await expect(preview.locator('.src code')).not.toContainText('&lt;');
+  });
+
   test('persists the document across reloads', async ({ page }) => {
     await seed(page, { content: '* Persist me\n' });
     await gotoApp(page);
@@ -211,14 +355,64 @@ Some *bold* and /italic/ text with a [[https://example.com][link]].
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
-  test('lists headings in the outline panel', async ({ page }) => {
+  test('lists headings in the document panel', async ({ page }) => {
     await seed(page, { content: '* One\n** Two\n*** Three\n' });
     await gotoApp(page);
 
     await page.getByTestId('toggle-sidebar').click();
-    await page.getByTestId('tab-toc').click();
+    await page.getByTestId('tab-document').click();
 
     await expect(page.getByTestId('toc-item')).toHaveCount(3);
     await expect(page.getByTestId('toc-item').first()).toContainText('One');
+  });
+
+  test('stays usable on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await seed(page);
+    await gotoApp(page);
+
+    await expect(page.getByTestId('toolbar')).toBeVisible();
+    await expect(page.getByTestId('preview')).toBeVisible();
+
+    await page.getByTestId('toggle-preview').click();
+    await expect(page.getByTestId('preview-scroll')).toBeHidden();
+
+    await page.getByTestId('toggle-explorer').click();
+    await expect(page.getByTestId('explorer')).toBeVisible();
+
+    await page.getByTestId('toggle-sidebar').click();
+    await expect(page.getByTestId('sidebar')).toBeVisible();
+    await expect(page.getByTestId('about-open')).toBeHidden();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test('shows Org-mode references in Help', async ({ page }) => {
+    await seed(page);
+    await gotoApp(page);
+
+    await page.getByTestId('toggle-sidebar').click();
+    await page.getByTestId('tab-help').click();
+    const sidebar = page.getByTestId('sidebar');
+
+    await expect(sidebar.getByRole('link', { name: 'Org mode website' })).toHaveAttribute(
+      'href',
+      'https://orgmode.org/',
+    );
+    await expect(sidebar.getByRole('link', { name: 'Org mode manual' })).toHaveAttribute(
+      'href',
+      'https://orgmode.org/manual/',
+    );
+    await expect(sidebar.getByRole('link', { name: 'Org syntax reference' })).toHaveAttribute(
+      'href',
+      'https://orgmode.org/worg/dev/org-syntax.html',
+    );
+    await expect(sidebar.getByRole('link', { name: 'Org mode quickstart' })).toHaveAttribute(
+      'href',
+      'https://orgmode.org/quickstart.html',
+    );
   });
 });
