@@ -5,6 +5,7 @@
 ### Added
 
 - **Production deployment.** A multi-stage Docker image serves the static build with nginx, security headers and a `/healthz` endpoint. The app is an installable PWA with an offline shell, and a GitHub Actions workflow runs quality, build, parser, Playwright and container smoke tests.
+- **GitHub Pages deployment.** A Pages workflow deploys after CI succeeds, and `make publish` validates and pushes `main` to trigger it. Pages does not apply the nginx security headers.
 - **Unicorn logo and app icon.** A unicorn with glasses and a teal mane now appears in the navbar, the About dialog, the favicon and the README.
 - **Responsive phone and tablet layouts.** On phones, the formatting toolbar moves to a second navbar row and the preview opens as a full-screen overlay. On medium widths, the explorer and sidebar overlay the editor instead of shrinking it.
 - **Org-mode references.** The Help panel and README link to the Org mode website, manual, syntax reference and quickstart.

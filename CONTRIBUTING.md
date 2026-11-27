@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 20 or later
+- Node.js 22 or later
 - GNU Make
 - Chromium for Playwright (`make e2e-install` installs it)
 
@@ -34,6 +34,7 @@ Run `make help` for the short list.
 | `make e2e` | Run Playwright end-to-end tests |
 | `make e2e-ui` | Run Playwright in UI mode |
 | `make e2e-install` | Install Chromium for Playwright |
+| `make publish` | Validate `main` and push to deploy GitHub Pages |
 | `make clean` | Remove build and test artifacts |
 
 ## Tests and quality

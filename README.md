@@ -95,7 +95,9 @@ See [CHANGELOG.md](CHANGELOG.md) for changes.
 
 The production build is static. The repository includes a multi-stage Docker image with nginx, a health endpoint, security headers and a GitHub Actions workflow that builds the image and smoke-tests it.
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for container, static hosting, PWA and security notes. A static deployment is production ready for a local-first editor; accounts and multi-device sync are out of scope.
+The included Pages workflow deploys to <https://lobovit.github.io/org-editor/> after CI succeeds. Enable Pages with Source set to GitHub Actions, then run `make publish` from `main`. GitHub Pages does not apply the nginx security headers.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for container, static hosting, GitHub Pages, PWA and security notes. A static deployment is production ready for a local-first editor; accounts and multi-device sync are out of scope.
 
 ## License
 

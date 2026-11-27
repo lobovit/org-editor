@@ -2,7 +2,7 @@ NPM ?= npm
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev build preview typecheck quality complexity test e2e e2e-ui e2e-install docker-build docker-run clean
+.PHONY: help install dev build preview typecheck quality complexity test e2e e2e-ui e2e-install docker-build docker-run publish clean
 
 help:
 	@echo org-editor - available make targets
@@ -19,6 +19,7 @@ help:
 	@echo   make e2e-install      Install Chromium for Playwright
 	@echo   make docker-build     Build the production container image
 	@echo   make docker-run       Run the container on http://localhost:8080
+	@echo   make publish          Validate and push main to deploy with GitHub Pages
 	@echo   make clean            Remove build and test artifacts
 
 install:
@@ -59,6 +60,13 @@ docker-build:
 
 docker-run:
 	docker run --rm -p 8080:8080 org-editor:local
+
+publish:
+	node scripts/publish-pages.mjs --check
+	$(MAKE) quality
+	$(MAKE) test
+	$(MAKE) build
+	node scripts/publish-pages.mjs --push
 
 clean:
 	node -e "const fs=require('fs');['dist','test-results','playwright-report','.tmp-parser-cases.cjs'].forEach((p)=>fs.rmSync(p,{recursive:true,force:true}))"

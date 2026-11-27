@@ -106,6 +106,49 @@ images, which the CSP allows.
 The Docker job is the authoritative check for the image and nginx
 configuration.
 
+## GitHub Pages
+
+The repository includes `.github/workflows/pages.yml`. It runs after the CI
+workflow succeeds on `main`, builds the site with the same quality, parser and
+build checks, and deploys with the official Pages actions. The site URL is
+<https://lobovit.github.io/org-editor/>.
+
+### One-time setup
+
+1. Open Settings > Pages in the repository.
+2. Set Build and deployment > Source to GitHub Actions.
+3. Confirm the repository is public or the plan includes GitHub Pages.
+
+### Publish from main
+
+Commit the changes, then run:
+
+```bash
+make publish
+```
+
+The target requires a clean `main` branch that is not behind `origin/main`. It
+runs quality, parser and build checks, then pushes `main`. CI runs next, and the
+Pages workflow deploys only after CI succeeds.
+
+If there are no new commits, the target stops. Redeploy the current commit with
+Actions > Pages > Run workflow.
+
+### GitHub Pages limitations
+
+- Pages does not support custom HTTP response headers. The nginx CSP,
+  `X-Frame-Options` and cache rules do not apply, and Pages does not send HSTS.
+  Use the container deployment or a host that supports headers when those
+  controls are required.
+- Pages does not provide SPA fallback. The app currently uses no path router, so
+  this does not affect it. Add a `404.html` or hash routing before adding paths.
+- The build uses a relative base. The manifest, service worker scope and offline
+  shell were verified under the `/org-editor/` project path.
+- Pages caching is not configurable. Service worker updates may lag; bump the
+  cache version in `public/sw.js` when needed.
+- Workspace data is stored per origin in `localStorage`. The Pages site and a
+  container or custom domain do not share data.
+
 ## Data and SaaS scope
 
 A static deployment is production ready for a local-first editor. It is not a
