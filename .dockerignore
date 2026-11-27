@@ -10,7 +10,6 @@ AGENTS.md
 opencode.json
 skills-lock.json
 docs
-e2e
 public/logo.jpg
 *.log
 .env*
